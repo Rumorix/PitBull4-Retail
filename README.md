@@ -38,3 +38,13 @@ The GitHub `P009` release/tag points to the previous P008-labeled source commit 
 ## Upstream and attribution
 
 This fork derives from the original **PitBull Unit Frames 4.0** project by its respective contributors, including the names preserved in the source metadata (`ckknight`, `Shekfi`, `Nebula`). All existing attributions are retained. **No new license is granted by this README.** Check applicable upstream rights and permissions before making this repository public or redistributing a package.
+
+## Download
+
+Download the latest ready-to-install version of PitBull4-Retail.
+
+[![Download Latest Version](https://img.shields.io/badge/Download-Latest%20Version-brightgreen?style=for-the-badge)](https://github.com/Rumorix/PitBull4-Retail/releases/latest/download/PitBull4-Retail.zip)
+
+[View release notes and previous versions](https://github.com/Rumorix/PitBull4-Retail/releases)
+
+Use the release ZIP rather than the GitHub-generated source archive. See the release notes for dependency requirements and known limitations.
