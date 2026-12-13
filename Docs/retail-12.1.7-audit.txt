@@ -1,0 +1,331 @@
+CURRENT STATUS (supersedes older target and availability statements below)
+
+Maintainer GetBuildInfo evidence identifies 12.1.7.71319 and interface 120107.
+The local Blizzard UI checkout is now 440c243e (71319); its version.txt agrees.
+Comparing its 71263 revision 7e991072 with 71319 shows changes in seven
+Interface/AddOns files: generated catalog, navigation and unit predicate
+documentation, Edit Mode templates, quest navigation and stable UI. No other
+files in that tree changed between those revisions. This comparison does not
+prove runtime compatibility. The local upstream checkout is d2e69f6f; it is
+an older baseline, not evidence of current upstream Retail compatibility.
+
+Main and DogTag Retail TOCs now declare interface 120107 and experimental P011.
+DogTag libraries remain absent and unverified. LORENZO_BUILD_VERSION.txt still
+says P010: this root text file is outside the allowed edit scope and must be
+updated before a package is built. No stable release is represented.
+Standalone dependency mode is retained. Upstream libs.xml shows historical
+include paths, but without the actual external revisions and a package build,
+packaged loading and standalone coexistence remain unverified.
+
+The following entries preserve earlier audit history; references to the local
+source being 71263, an unavailable upstream, or interface being unconfirmed
+are superseded by this current status. No independent reaudit or in-game test
+has been performed.
+
+Retail 12.1.7 compatibility review — working patch
+
+Target: maintainer-confirmed 12.1.7.71263. The supplied Blizzard UI source's
+version.txt agrees, and its generated UnitAuraDocumentation and AuraUtil
+describe the continuation token used by the highlight pagination change.
+The source available here does not establish interface 120107. The main and
+DogTag TOCs and build marker therefore retain their existing values; those
+values do not assert support for the target. No upstream source or target
+client was available for comparison. This is not a complete API or runtime
+audit and is not an independent review.
+
+Changes in the working patch: aura highlighting follows all GetAuraSlots
+pages, skipping slots that disappeared; LibDualSpec is used only when present,
+consistent with its optional dependency declaration. Existing configuration,
+profiles, saved expressions and custom modules are not migrated. The aura
+change needs in-game testing, including restricted auras and combat transitions.
+
+Additional focused review, with remaining uncertainties:
+* Class resources: Chi, Holy Power, Essence, Arcane Charges, Combo Points,
+  Runes and Soul Shards have public-number checks in their resource paths.
+  Restricted resources, vehicle changes, previews and layout rebinds still
+  need in-game testing; guards can suppress the display when values are secret.
+* ThreatBar checks threat numbers before arithmetic; RangeFader passes range
+  state to SetAlphaFromBoolean; VisualHeal uses a prediction calculator and
+  status bars. These patterns do not establish protected-frame safety or visual
+  correctness. Test threat, range, heals and absorbs in group combat.
+* Portrait has secret GUID checks; HideBlizzard includes combat deferrals.
+  Unit identity reuse, all secure attribute callers, click casting, Edit Mode,
+  combat transitions and taint remain unverified. In-game testing is needed.
+* CastBar and LuaTexts cast paths still need restricted-cast and token-reuse
+  validation. Health/power, user Lua expressions, aura native and legacy
+  filters, custom cooldown/debuff modules and DogTag need target-client tests.
+  Do not treat pcall as proof that a protected operation is supported.
+* Other indicators, faders, bars and custom features have not had an exhaustive
+  API-by-API or call-graph review. No compatibility claim follows from syntax
+  checks or a repository-wide search.
+
+Packaging blocker: required Ace libraries and other .pkgmeta externals are
+absent from this checkout, and libs.xml does not load the packaged externals.
+DogTag's load.xml also references absent libraries. Their actual revisions,
+entry points, transitive dependencies and secret handling could not be verified;
+do not infer a working package from .pkgmeta. Obtain the actual dependencies,
+verify their include paths and ordering, build the moved DogTag package, and
+test both packaged and standalone-dependency startup. No dependency or
+packaging files were changed without that evidence.
+
+Before a release: independently verify interface metadata, obtain an upstream
+comparison and an independent reaudit, validate profile/SavedVariables upgrade
+and rollback, inspect the built package, and perform the in-game tests above
+on 12.1.7.71263. No client tests, packaging build, or network access occurred.
+
+Additional module and identity review (local 71263 reference)
+------------------------------------------------------------
+The repository-wide module inventory covers Aggro, AltManaBar, AltPowerBar,
+ArcaneCharges, ArtifactPowerBar, Aura, Background, BattlePet, BlankSpace,
+Border, CastBar, CastBarLatency, Chi, CombatFader, CombatIcon, CombatText,
+ComboPoints, DispelHighlights, DogTagTexts, Essence, ExperienceBar,
+HealthBar, HideBlizzard, Highlight, HolyPower, HostilityFader,
+ImportantDebuffs, LeaderIcon, LuaTexts, MajorCooldownAuras, PhaseFader,
+PhaseIcon, Portrait, PowerBar, PvPIcon, QuestIcon, RaidTargetIcon, RangeFader,
+ReadyCheckIcon, ReputationBar, RestIcon, ResurrectionIcon, RoleIcon, Runes,
+SoulShards, Sounds, SummonIcon, ThreatBar, Totems, VisualHeal and VoiceIcon.
+This inventory and focused API searches are coverage of entry points, not a
+line-by-line audit or a complete secure call graph. No upstream source was
+available. Modules without matching Unit APIs can still use other restricted
+APIs or protected frames; this inventory does not establish their safety.
+
+The 71263 UnitDocumentation declares UnitIsUnit secret when unit comparison
+is restricted and requires comparable unit tokens. Highlight and
+CastBarLatency branched on its return without checking secrecy. They now
+suppress the affected target highlight or player latency overlay when the
+result is secret, preserving ordinary public comparisons. This does not prove
+that every token combination is accepted or that the remaining UnitIsUnit
+callers are safe. ExperienceBar compares pet and vehicle; its token and level
+paths still need client verification. Aura, LuaTexts, Border and custom aura
+modules also use unit comparisons and require a full call-path review.
+
+The reference marks UnitThreatSituation and UnitDetailedThreatSituation
+restricted; Aggro and ThreatBar check the values before comparisons or
+arithmetic. The reference does not mark UnitPowerType itself as returning a
+secret result, so the existing PowerBar indexing is not changed on that basis.
+UnitCastingInfo and UnitChannelInfo are marked restricted, but the client UI
+also tests the name for presence; the annotations alone do not prove that
+PitBull's cast presence checks fail. Cast IDs, interruptibility, token reuse
+and native versus addon behavior remain client-test requirements.
+
+Secure operations occur in UnitFrame, GroupHeader, Main, Aura and
+HideBlizzard. Some paths defer during combat, but proxy setters do not enforce
+lockdown themselves and a complete caller-by-caller proof is outstanding.
+The visual modules, custom cooldown/debuff displays, indicators and faders
+need functional checks across token changes, combat and Edit Mode. The new
+comparison guards, aura pagination, restricted values and all secure paths
+need in-game testing on 12.1.7.71263. No independent reaudit was performed.
+
+Follow-up review of the working patch
+-------------------------------------
+The maintainer confirms build 71263; the reference version.txt independently
+matches it. No local source establishes the numeric interface version. The
+expected 120107 is therefore not applied. The old TOC and build markers are
+not a target-client compatibility assertion. The DogTag marker is stale, but
+changing it to suggest a validated package would be premature.
+
+The local UnitIsUnit contract marks its result secret under restricted unit
+comparison. Border, ExperienceBar and LuaTexts Name now guard their direct
+uses; the aura comparison helpers, aura cancel button and cooldown-text
+helpers also check the returned value. A secret result suppresses an optional
+border, pet XP bar, vehicle-name substitution, match or cancellation as
+appropriate. Highlight and CastBarLatency already use the same policy in the
+working patch. Public behavior and stored configuration remain unchanged.
+Aura timer caches also check secrecy before comparing text with an empty string.
+These are defensive changes based on the documented contract, not reproduced
+client failures. Token validity and visual behavior still need in-game testing.
+
+Review scope: all 51 module directories were inventoried and searched for
+unit comparisons and secret checks. Focused examination covered the modules
+and secure entry points listed above. This does not constitute a complete
+line-by-line API audit, a complete secure call graph, or an independent reaudit.
+No external dependency sources or upstream revision are available locally;
+no include paths, ordering, packaged libraries or interface number can be
+verified from the available evidence. A package build cannot be validated.
+The code-level review cannot prove taint or combat safety. Remaining work:
+complete module-by-module API and secure-caller review against target sources,
+independently review this patch, verify actual library revisions and packaging,
+and test the affected displays, profile upgrades and rollback in 71263.
+
+71319 follow-up, additional module review
+----------------------------------------
+The maintainer's GetBuildInfo report supplies interface 120107; local
+version.txt independently identifies 12.1.7.71319 but does not independently
+establish the interface number. The 71263-to-71319 source diff adds a player
+position access precondition and changes navigation, Edit Mode and stable UI;
+it does not establish behavioral equivalence in the client.
+
+Reviewed additional entry points in alternate mana/power, phase, role,
+indicators, threat, portraits, totems, combat text and custom dispel displays.
+UnitPowerMax is documented SecretWhenUnitPowerMaxRestricted. Alternate mana
+previously compared its result to zero; it now compares only a public result,
+while allowing the percentage API to feed the existing secret bar. Test this
+in game with mana unavailable, restricted, and across forms and vehicles.
+Alternate power already avoids numeric operations on secret maximum power;
+role and phase values have secret checks. These observations do not prove
+correctness of the remaining paths or their protected-frame interactions.
+
+The local upstream libs.xml identifies historical include paths, but external
+library contents and revisions are absent. Adding unconditional includes would
+also introduce missing-file warnings in the maintained standalone mode. No
+packaged dependency or moved DogTag artifact has been built or validated.
+The marker remains P010 outside the permitted edit scope. An independent
+reaudit, full module-by-module and secure caller coverage, actual library
+revisions, package inspection, profile upgrade/rollback and in-game tests are
+still outstanding. This follow-up is not an independent review or a stable
+compatibility sign-off.
+
+Additional candidate review
+---------------------------
+Examined API entry points for battle pets, artifact and reputation bars, rest,
+quest, resurrection, summon, voice, PvP, raid and leader indicators, combat,
+hostility and phase faders, sounds and totems. The 71319 generated Unit API
+documentation does not annotate UnitIsEnemy, UnitIsFriend, UnitIsQuestBoss,
+UnitIsPlayer, UnitIsConnected or the battle-pet predicates as returning secret
+values; this observation does not establish their complete runtime behavior.
+Other APIs and event-driven transitions in these modules still require review
+and client testing. UnitLevel and UnitXP are likewise not annotated as secret
+returns in that reference. The pet experience guard retains the original
+short-circuit when the pet is at the player's level, avoiding an unnecessary
+unit comparison introduced by the candidate patch.
+
+Rechecked protected attribute and unit-watch entry points in UnitFrame,
+GroupHeader, Main and HideBlizzard. GroupHeader has a combat check in its
+configuration path, but direct setters and unit-watch calls have multiple
+callers; this is not a complete caller-by-caller lockdown or taint proof.
+Lua 5.1 parsing of all checked-out Lua files and all four available Python
+regression tests passed. No independent reviewer was available in this
+restricted session. Full module and secure-call-graph coverage, actual library
+revisions, package and standalone startup, profile upgrade/rollback, and
+in-game testing on 71319 remain blockers to compatibility sign-off.
+
+Further local review and verification
+-------------------------------------
+The current target is 71319, not 71263 or 71138. Interface 120107 is
+supported by the maintainer's GetBuildInfo report; the local version.txt
+confirms the build, not the interface. The source comparison recorded above
+is limited to the available UI source and cannot establish client equivalence.
+The permitted file list excludes LORENZO_BUILD_VERSION.txt; it remains P010
+while the two TOCs say experimental P011. Reconcile this before packaging.
+
+Secure-caller follow-up: GroupHeader.UpdateShownState, ForceUnitFrameCreation,
+ApplyConfigModeState, ConfigureChildren, ForceShow and UnforceShow use the
+out-of-combat wrapper. The secure state header's child attribute writes occur
+inside its restricted snippet. Singleton activation, deactivation, force-show,
+click-through and layout changes are also wrapped; RefreshVehicle checks
+CanChangeAttribute. The group roster geometry reconciliation explicitly
+postpones work in combat. These observations cover those paths only: the
+attribute proxies themselves do not enforce lockdown, UnitFrame.Update can
+reach its proxy, and the complete callers, secure execution and taint behavior
+are not established by static inspection. In-game verification is needed.
+
+Packaging review: the checked-in Libs directory contains LibStub,
+CallbackHandler, LibDataBroker, LibUnitEvent and SimpleSticky. The .pkgmeta
+external directories, including both DogTag libraries, are absent. libs.xml
+loads only the checked-in libraries; fetching the declared externals alone
+would not cause the omitted libraries to load. DogTag's load.xml expects its
+own two external lib.xml files after the folder move. Historical upstream
+include paths are not verification of the currently declared external
+revisions or of a working embedded artifact. No safe verified include change
+or complete package can be produced from these inputs. Both embedded and
+standalone startup, dependency versions and order, and DogTag restricted-value
+behavior remain untested. No dependency metadata was modified.
+
+Verification in this session: all four Python regression tests passed, every
+checked-out Lua file passed luac5.1 parsing, and git diff --check passed. These
+checks do not run the addon or validate profiles, saved variables, packaging,
+combat, taint or restricted values. The existing candidate was reviewed locally;
+this is not an independent reaudit. Module-by-module API coverage and the
+complete secure call graph remain incomplete, as do target-client tests, profile
+upgrade/rollback and external library inspection. No network, in-game test,
+package build, Git mutation, release or publication was performed.
+
+71319 module API inventory, additional pass
+------------------------------------------
+Every module directory was scanned for direct calls to Unit*, selected C_
+namespaces, secret checks and combat/unit-watch APIs. This is an index for
+review, not a complete API audit: aliases, event payloads, inherited methods,
+other namespaces and library code are not captured. No entry implies runtime
+safety or a client test. Prior focused observations and blockers still apply.
+
+Aggro: UnitIsFriend, UnitThreatSituation
+AltManaBar: UnitClassBase, UnitHasVehiclePlayerFrameUI, UnitPower, UnitPowerMax, UnitPowerPercent, UnitPowerType
+AltPowerBar: UnitInAnyGroup, UnitPowerMax, UnitPowerPercent
+ArcaneCharges: UnitClassBase, UnitPower
+ArtifactPowerBar: no matched direct calls
+Aura: C_Spell.DoesSpellExist, C_Spell.GetSpellName, C_Spell.GetVisibilityInfo, C_Spell.IsSelfBuff, C_UnitAuras.IsAuraFilteredOutByInstanceID, InCombatLockdown, UnitAffectingCombat, UnitAura, UnitCanAttack, UnitClassBase, UnitExists, UnitGroupRolesAssigned, UnitIsFriend, UnitIsOtherPlayersPet, UnitIsPlayer, UnitPlayerControlled, UnitPowerMax, UnitRace, issecretvalue
+Background: InCombatLockdown, UnitExists, UnitIsConnected, UnitIsVisible, issecretvalue
+BattlePet: UnitBattlePetType, UnitIsBattlePetCompanion, UnitIsWildBattlePet
+BlankSpace: no matched direct calls
+Border: UnitCanAttack, UnitExists, UnitInPartyIsAI, UnitIsEnemy, UnitIsFriend, UnitIsPlayer, UnitIsUnit, UnitReaction
+CastBar: UnitCastingDuration, UnitCastingInfo, UnitChannelDuration, UnitChannelInfo, UnitEmpoweredChannelDuration
+CastBarLatency: UnitCastingInfo, UnitChannelInfo, UnitIsUnit, issecretvalue
+Chi: UnitClassBase, UnitPower, UnitPowerMax
+CombatFader: UnitAffectingCombat, UnitExists, UnitHealthPercent, UnitPowerPercent, UnitPowerType
+CombatIcon: UnitAffectingCombat
+CombatText: UnitExists, UnitInAnyGroup
+ComboPoints: UnitClassBase, UnitHasVehicleUI, UnitPower, UnitPowerMax
+DispelHighlights: issecretvalue
+DogTagTexts: UnitExists
+Essence: UnitClassBase, UnitPartialPower, UnitPower, UnitPowerMax
+ExperienceBar: UnitIsUnit, UnitLevel, UnitXP, UnitXPMax
+HealthBar: UnitHealthPercent, UnitIsConnected, UnitIsDeadOrGhost, UnitIsTapDenied
+HideBlizzard: InCombatLockdown, UnregisterUnitWatch
+Highlight: UnitExists, UnitIsUnit
+HolyPower: UnitClassBase, UnitPower, UnitPowerMax
+HostilityFader: UnitIsEnemy
+ImportantDebuffs: no matched direct calls
+LeaderIcon: no matched direct calls
+LuaTexts: C_PartyInfo.IsPartyWalkIn, C_Spell.GetSpellName, UnitCanAttack, UnitCastingDuration, UnitCastingInfo, UnitChannelDuration, UnitChannelInfo, UnitClass, UnitCreatureType, UnitDetailedThreatSituation, UnitEmpoweredChannelDuration, UnitExists, UnitGUID, UnitHasVehicleUI, UnitHealth, UnitHealthPercent, UnitInPartyIsAI, UnitIsAFK, UnitIsConnected, UnitIsDND, UnitIsDead, UnitIsDeadOrGhost, UnitIsFeignDeath, UnitIsFriend, UnitIsGhost, UnitIsPVP, UnitIsPlayer, UnitIsTapDenied, UnitIsUnit, UnitIsVisible, UnitName, UnitPlayerControlled, UnitPower, UnitPowerMax, UnitPowerMissing, UnitPowerPercent, UnitPowerType, UnitReaction, UnitSelectionColor, UnitXP, UnitXPMax, issecretvalue
+MajorCooldownAuras: no matched direct calls
+PhaseFader: UnitExists, UnitInPartyIsAI, UnitInPhase, UnitIsConnected, UnitIsPlayer, UnitPhaseReason
+PhaseIcon: UnitExists, UnitInPhase, UnitIsConnected, UnitIsPlayer, UnitPhaseReason
+Portrait: InCombatLockdown, UnitExists, UnitInPartyIsAI, UnitIsConnected, UnitIsPlayer, UnitIsVisible, issecretvalue
+PowerBar: UnitPowerMax, UnitPowerPercent, UnitPowerType, issecretvalue
+PvPIcon: UnitExists, UnitFactionGroup, UnitHonorLevel, UnitIsFriend, UnitIsMercenary, UnitIsPVP, UnitIsPVPFreeForAll
+QuestIcon: UnitIsQuestBoss
+RaidTargetIcon: UnitExists
+RangeFader: no matched direct calls
+ReadyCheckIcon: no matched direct calls
+ReputationBar: no matched direct calls
+RestIcon: no matched direct calls
+ResurrectionIcon: UnitHasIncomingResurrection
+RoleIcon: UnitGroupRolesAssigned, issecretvalue
+Runes: UnitClassBase, UnitPowerMax
+SoulShards: UnitClassBase, UnitPower, UnitPowerDisplayMod, UnitPowerMax
+Sounds: UnitExists, UnitIsEnemy, UnitIsFriend
+SummonIcon: no matched direct calls
+ThreatBar: UnitDetailedThreatSituation, UnitExists
+Totems: C_Spell.GetSpellName, C_Spell.GetSpellTexture, C_SpellBook.IsSpellKnown, UnitClassBase, issecretvalue
+VisualHeal: no matched direct calls
+VoiceIcon: UnitInAnyGroup, UnitIsTalking
+
+Secure caller follow-up: GroupHeader.Update and RefreshGroup/RefreshLayout
+are wrapped out of combat. InitialConfigFunction checks CanChangeAttribute
+before its proxy writes but invokes _RefreshLayout directly. UnitFrame.Update
+can be reached by GUID and attribute events and can call ProxySetAttribute;
+the proxy only writes when the configured unit differs. The available static
+evidence does not prove that mismatch is impossible in combat, nor that a
+generic deferral preserves secure unit assignment semantics. No speculative
+change was made. Trace and test these paths with taint logging in 71319.
+
+The user-authorized file list excludes the root LORENZO_BUILD_VERSION.txt;
+its P010 marker is an unresolved packaging blocker. External library contents
+and their entry points are absent, so neither embedded nor standalone startup
+can be validated here. The candidate requires independent reaudit and in-game
+testing; this inventory does not complete either.
+
+P011 local testing follow-up
+The main TOC and build marker now agree on Midnight-12.1.7-Lorenzo-P011-experimental.
+The maintainer's GetBuildInfo report supplies interface 120107; local version.txt
+identifies build 71319 but is not independent interface evidence. Earlier target
+claims below are historical. The local upstream UnitFrame Update and proxy use the
+same unconditional singleton attribute pattern. Blizzard 71319 UnitFrame_SetUnit
+and CompactUnitFrame_SetUnit also set the unit attribute, but these call sites do
+not prove this addon's insecure combat path is safe. The singleton Update now
+defers a changed protected unit attribute while locked down, coalesces requests,
+and reads the current classification after combat. It continues normal display
+updates. Profile replacement, click casting, combat transitions, taint and actual
+secure behavior need in-game testing; static stubs cannot establish them.
+See README for standalone dependencies, overlay and rollback. Package assembly,
+DogTag library revisions and startup remain unverified; this is not sign-off.

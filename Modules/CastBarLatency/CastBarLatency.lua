@@ -83,7 +83,8 @@ timerFrame:SetScript("OnUpdate", function()
 	-- Loop thru ALL PitBull Frames...
 	for frame in PitBull4:IterateFrames() do
 		local unit = frame.unit
-		if unit and UnitIsUnit(unit, "player") then
+		local is_player = unit and UnitIsUnit(unit, "player")
+		if not PitBull4.Utils.IsSecretValue(is_player) and is_player then
 			-- ... but only force updates for frames representing the player
 			PitBull4_CastBarLatency:Update(frame)
 		end
@@ -211,7 +212,8 @@ end
 
 function PitBull4_CastBarLatency:UpdateFrame(frame)
 	local unit = frame.unit
-	if not unit or not UnitIsUnit(unit, "player") then
+	local is_player = unit and UnitIsUnit(unit, "player")
+	if PitBull4.Utils.IsSecretValue(is_player) or not is_player then
 		-- this frame does not represent the player so we remove ourselves
 		return self:ClearFrame(frame)
 	end

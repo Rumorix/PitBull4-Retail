@@ -145,7 +145,8 @@ local function Name(unit, show_server)
 	else
 		if unit:match("%d*pet%d*$") then
 			local vehicle = unit:gsub("pet", "vehicle")
-			if UnitIsUnit(unit, vehicle) then
+			local is_vehicle = UnitIsUnit(unit, vehicle)
+			if not PitBull4.Utils.IsSecretValue(is_vehicle) and is_vehicle then
 				return VehicleName(vehicle)
 			end
 		elseif unit:match("%d*vehicle%d*$") then

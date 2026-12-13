@@ -57,7 +57,11 @@ function PitBull4_ExperienceBar:GetValue(frame)
 		end
 
 	else -- pet
-		if level == UnitLevel("player") or UnitIsUnit("pet","vehicle") then
+		if level == UnitLevel("player") then
+			return nil
+		end
+		local is_vehicle = UnitIsUnit("pet", "vehicle")
+		if PitBull4.Utils.IsSecretValue(is_vehicle) or is_vehicle then
 			return nil
 		end
 

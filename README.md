@@ -1,6 +1,6 @@
-# PitBull4 Retail — Midnight 12.1.5 (P010 hotfix source)
+# PitBull4 Retail — experimental Midnight 12.1.7 P011 candidate
 
-Community-maintained development fork of **PitBull Unit Frames 4.0** for *World of Warcraft Retail*. Current snapshot: `Midnight-12.1.5-Lorenzo-P010` (from `LORENZO_BUILD_VERSION.txt` and `PitBull4_Mainline.toc`). P010 addresses the CombatText secret-value errors in #31 / PR #32; live-client validation is still outstanding.
+Community-maintained development fork of **PitBull Unit Frames 4.0** for *World of Warcraft Retail*. The main TOC identifies this working candidate as `Midnight-12.1.7-Lorenzo-P011-experimental`. The build marker matches the main TOC. Client validation remains outstanding, including DogTag and dependency loading.
 
 ## Areas of development
 
@@ -15,9 +15,13 @@ Open [a bug report](../../issues/new/choose). Include your exact addon and WoW b
 
 ## Source tree and dependencies
 
-`PitBull4_Mainline.toc` is at the root of this repository. The source archive used for this import contains **some**, but not all, external libraries specified in `.pkgmeta`. The `libs.xml` in this source tree explicitly assumes some libraries are installed as **standalone addons**, or that a separate release packager injects them.
+This is a source overlay for local testing, not a self-contained package. `libs.xml` loads the included LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibUnitEvent-1.0 and SimpleSticky. Install compatible standalone **Ace3** (AceAddon, AceConfig, AceDB, AceDBOptions, AceEvent, AceGUI, AceHook, AceLocale and AceTimer) before testing. LibDBIcon-1.0 is needed for minimap controls; LibSharedMedia-3.0 and AceGUI-3.0-SharedMediaWidgets provide shared media and its configuration widgets. LibDualSpec-1.0 enables dual-spec profile support; LibSerialize and LibDeflate enable profile sharing. These feature dependencies and their own dependencies must be installed as compatible standalone addons. Optional integrations include LibBossIDs-1.0, LibPlayerSpells-1.0, Clique and Masque. Exact working versions and load behavior have not been verified on the target client.
 
-**Do not treat a raw GitHub source download as a verified self-contained installable release.** Validate/restore bundled dependencies and test the assembled package in the WoW client before distributing it. The imported source is not modified by this GitHub preparation.
+DogTag is a separate load-on-demand addon: `.pkgmeta` moves `Modules/DogTagTexts` to `PitBull4_DogTagTexts` and its `load.xml` requires `Libs/LibDogTag-3.0/lib.xml` and `Libs/LibDogTag-Unit-3.0/lib.xml`. Those libraries are absent here; standalone DogTag libraries alone do not satisfy those explicit file includes. Leave DogTag disabled unless a separately assembled, compatible DogTag addon with both paths is available and tested. No package or DogTag library revision has been validated.
+
+For a local overlay, exit WoW, back up the entire existing `Interface/AddOns/PitBull4` folder and the account's `WTF/Account/<account>/SavedVariables/PitBull4.lua` and `PitBull4.lua.bak` if present. Copy this candidate tree over a **copy** of the existing PitBull4 addon folder, preserving the folder name and any separately installed dependencies; do not overwrite the backup. Ensure the standalone addons above are installed and enabled. Start the 12.1.7.71319 client, enable out-of-date addons if needed, and test on a copied profile. The overlay may retain files from the prior install and is not a clean package test. Record errors, taint and dependency versions.
+
+To roll back, exit WoW, replace the entire test `PitBull4` folder with its backup, and restore the backed-up SavedVariables files if profile changes should also be reverted. Restore any separately changed DogTag folder or dependencies from their own backups. Restoring SavedVariables discards changes made since the backup. Clean standalone startup, a built package, upgrades and rollback remain unverified in game.
 
 ## Release version history
 
