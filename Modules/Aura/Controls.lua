@@ -120,7 +120,7 @@ local function OnClick(self, button)
 	if button ~= "RightButton" or not self.is_buff then return end
 
 	local ok, is_player = pcall(UnitIsUnit, self:GetUnit(), "player")
-	if not ok or not is_player then return end
+	if not ok or PitBull4.Utils.IsSecretValue(is_player) or not is_player then return end
 	if InCombatLockdown() then return end
 
 	local slot = self.slot

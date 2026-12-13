@@ -468,7 +468,7 @@ local function lorenzo_patch84_unit_is_player(aura)
 	end
 	if UnitIsUnit then
 		local ok, same = pcall(UnitIsUnit, aura.unit, "player")
-		if ok and same then
+		if ok and not PitBull4.Utils.IsSecretValue(same) and same then
 			return true
 		end
 	end
@@ -1014,7 +1014,7 @@ local function lorenzo_cache_aura_is_player(aura)
 	end
 	if UnitIsUnit then
 		local ok, same = pcall(UnitIsUnit, aura.unit, "player")
-		if ok and same then
+		if ok and not PitBull4.Utils.IsSecretValue(same) and same then
 			return true
 		end
 	end
@@ -1082,7 +1082,7 @@ local function lorenzo_store_cached_known_long_buff_text(cooldown_text, aura, va
 	if not aura or not aura.lorenzo_known_long_buff then
 		return
 	end
-	if value == nil or value == "" or issecretvalue(value) or lorenzo_is_zero_text(value) then
+	if value == nil or issecretvalue(value) or value == "" or lorenzo_is_zero_text(value) then
 		return
 	end
 	-- Keep this informational only; do not read it as a fallback without a matching
@@ -1363,7 +1363,7 @@ local function lorenzo_prune_generic_long_aura_text_cache(now)
 end
 
 local function lorenzo_store_generic_long_aura_text(aura, text)
-	if not text or text == "" or issecretvalue(text) or lorenzo_is_zero_text(text) then
+	if not text or issecretvalue(text) or text == "" or lorenzo_is_zero_text(text) then
 		return
 	end
 	local keys = lorenzo_get_generic_long_aura_cache_keys(aura)

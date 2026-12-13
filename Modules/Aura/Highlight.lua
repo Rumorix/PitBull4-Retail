@@ -35,18 +35,25 @@ function PitBull4_Aura:HighlightFilterIterator(frame, db, is_buff)
 	local player_filter = is_buff and "HELPFUL|PLAYER" or "HARMFUL|PLAYER"
 
 	-- Loop through the auras
-	local slots = {GetAuraSlots(unit, filter)}
-	for i = 2, #slots do -- continuationToken is the first return value of UnitAuraSlots
-		local entry = GetAuraDataBySlot(unit, slots[i])
-		if entry then -- Protect against GetAuraDataBySlot desyncing with GetAuraSlots
-			entry.id = entry.auraInstanceID
-			entry.isPlayerAura = not IsAuraFilteredOutByInstanceID(unit, entry.auraInstanceID, player_filter)
-			entry.isHelpfulAura = is_buff
-			entry.isHarmfulAura = not is_buff
+	local function process_slots(continuation_token, ...)
+		for i = 1, select("#", ...) do
+			local slot = select(i, ...)
+			local entry = GetAuraDataBySlot(unit, slot)
+			if entry then -- Protect against GetAuraDataBySlot desyncing with GetAuraSlots
+				entry.id = entry.auraInstanceID
+				entry.isPlayerAura = not IsAuraFilteredOutByInstanceID(unit, entry.auraInstanceID, player_filter)
+				entry.isHelpfulAura = is_buff
+				entry.isHarmfulAura = not is_buff
 
-			self:HighlightFilter(db, entry, frame)
+				self:HighlightFilter(db, entry, frame)
+			end
 		end
+		return continuation_token
 	end
+	local continuation_token
+	repeat
+		continuation_token = process_slots(GetAuraSlots(unit, filter, nil, continuation_token))
+	until not continuation_token
 end
 
 -- Takes a single aura entry and runs the Highlight Filter on it.

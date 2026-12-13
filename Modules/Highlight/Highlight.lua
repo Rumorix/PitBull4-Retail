@@ -105,7 +105,12 @@ function PitBull4_Highlight:ShouldShow(frame)
 		return true
 	end
 
-	if not UnitExists("target") or not UnitIsUnit(frame.unit, "target") or EXEMPT_UNITS[frame.unit] then
+	if not UnitExists("target") or EXEMPT_UNITS[frame.unit] then
+		return false
+	end
+
+	local is_target = UnitIsUnit(frame.unit, "target")
+	if PitBull4.Utils.IsSecretValue(is_target) or not is_target then
 		return false
 	end
 

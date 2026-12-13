@@ -972,6 +972,16 @@ function UnitFrame:GetFont(font_override, size_multiplier)
 	return font or DEFAULT_FONT, (DEFAULT_FONT_SIZE or 14) * layout_size * multiplier * classification_size
 end
 
+-- Resolve the configured unit after combat, since profiles may have changed
+-- while the protected attribute could not be updated.
+local function update_singleton_unit_after_combat(frame)
+	frame.pending_unit_attribute = nil
+	local config = frame.classification_db
+	if frame.is_singleton and config and frame:CanChangeAttribute() then
+		frame:ProxySetAttribute("unit", config.unit)
+	end
+end
+
 --- Update all details about the UnitFrame, possibly after a GUID change
 -- @param same_guid whether the previous GUID is the same as the current, at which point is less crucial to update
 -- @param update_layout whether to update the layout no matter what
@@ -992,8 +1002,13 @@ function UnitFrame:Update(same_guid, update_layout)
 	-- Update the unit if it changed, only applicable to singleton units,
 	-- member units don't have a configured unit but a unit_group and
 	-- the unit is set by the SecureGroupHeaderTemplate instead.
-	if self.is_singleton then
-		self:ProxySetAttribute("unit", classification_db.unit)
+	if self.is_singleton and self:GetAttribute("unit") ~= classification_db.unit then
+		if self:CanChangeAttribute() then
+			self:ProxySetAttribute("unit", classification_db.unit)
+		elseif InCombatLockdown() and not self.pending_unit_attribute then
+			self.pending_unit_attribute = true
+			PitBull4:RunOnLeaveCombat(update_singleton_unit_after_combat, self)
+		end
 	end
 
 	if self.guid == nil and not self.force_show then

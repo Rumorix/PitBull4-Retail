@@ -52,7 +52,7 @@ function PitBull4_AltManaBar:GetValue(frame)
 	end
 
 	local max = UnitPowerMax("player", SPELL_POWER_MANA)
-	if max == 0 then
+	if not PitBull4.Utils.IsSecretValue(max) and max == 0 then
 		return nil
 	end
 

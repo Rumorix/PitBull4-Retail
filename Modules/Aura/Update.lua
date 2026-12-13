@@ -50,7 +50,7 @@ local function safe_unit_is_unit(unit_a, unit_b)
 	end
 	local ok, same = pcall(UnitIsUnit, unit_a, unit_b)
 	if ok then
-		return same and true or false
+		return not PitBull4.Utils.IsSecretValue(same) and same and true or false
 	end
 	local ok_equal, equal = pcall(function() return unit_a == unit_b end)
 	return ok_equal and equal or false

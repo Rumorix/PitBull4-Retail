@@ -227,7 +227,7 @@ function PitBull4_Aura:Lorenzo121UnitsMatch(unit_a, unit_b)
 	if type(_G.UnitIsUnit) == "function" then
 		local ok, same = pcall(_G.UnitIsUnit, unit_a, unit_b)
 		if ok then
-			return same and true or false
+			return not PitBull4.Utils.IsSecretValue(same) and same and true or false
 		end
 	end
 	local ok, same = pcall(function()
