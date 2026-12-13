@@ -1,12 +1,20 @@
-# PitBull4 Retail — experimental Midnight 12.1.7 P011 candidate
+# PitBull4 Retail — Community Mod
 
-Community-maintained development fork of **PitBull Unit Frames 4.0** for *World of Warcraft Retail*. The main TOC identifies this working candidate as `Midnight-12.1.7-Lorenzo-P011-experimental`. The build marker matches the main TOC. Client validation remains outstanding, including DogTag and dependency loading.
+Community-maintained development fork of **PitBull Unit Frames 4.0** for *World of Warcraft Retail*. The main TOC identifies this working candidate as `Midnight-12.1.7-Lorenzo-P011-experimental`. The build marker matches the main TOC. P011 has been published as a regular release and tested by the maintainer in raids. Full client validation remains outstanding, including DogTag and dependency loading.
 
 ## Download
+
+### Current version — WoW Retail 12.1.7
 
 Download the latest ready-to-install version of PitBull4-Retail.
 
 [![Download Latest Version](https://img.shields.io/badge/Download-Latest%20Version-brightgreen?style=for-the-badge)](https://github.com/Rumorix/PitBull4-Retail/releases/latest/download/PitBull4-Retail.zip)
+
+### Previous version — WoW Retail 12.1 / 12.1.5
+
+Download the previous regular release (P010) for the older WoW patch. **Legacy version — not the latest release and not recommended for WoW 12.1.7 or newer.**
+
+[![Download Legacy P010](https://img.shields.io/badge/Download-Legacy%20P010-lightgrey?style=for-the-badge)](https://github.com/Rumorix/PitBull4-Retail/releases/download/P010/PitBull4-Retail.zip)
 
 [View release notes and previous versions](https://github.com/Rumorix/PitBull4-Retail/releases)
 
